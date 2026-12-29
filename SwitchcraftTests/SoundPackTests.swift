@@ -171,12 +171,13 @@ struct SoundPackTests {
         let directory = root.appendingPathComponent("SoundPacks")
         let packs = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "switchcraft" }
-        #expect(packs.count == 20)
+        #expect(packs.count == 22)
         let ids = try packs.map { try SoundPackLoader.load(at: $0, isBuiltIn: true).id }
         for colour in ["red", "black", "brown", "blue"] {
             #expect(ids.contains("cherry-mx-\(colour)-abs") && ids.contains("cherry-mx-\(colour)-pbt"))
         }
         #expect(ids.contains("cherry-mx-clear") && ids.contains("cherry-mx-silent"))
+        #expect(ids.contains("rainy-75") && ids.contains("hhkb-topre"))
         #expect(ids.contains(SettingsStore.defaultPackID))
         for url in packs {
             let pack = try SoundPackLoader.load(at: url, isBuiltIn: true)
@@ -185,6 +186,13 @@ struct SoundPackTests {
             #expect(pack.manifest.credits.map { $0.contains("MIT") || $0.contains("CC0") } == true)
             if pack.id != "cherry-mx-silent" && !pack.playsByStrength {
                 #expect(!pack.resolveRelease(group: .alpha).isEmpty, "\(pack.name) has no key-up sound")
+            }
+            if pack.playsByStrength {
+                // Only the space bar has strikes of its own; Enter must not fall back to them.
+                let letters = pack.resolve(group: .alpha, layer: .hard)
+                for group in KeyGroup.allCases {
+                    #expect((pack.resolve(group: group, layer: .hard) == letters) == (group != .space), "\(pack.name): \(group)")
+                }
             }
             // Every velocity layer derives from the same hits, in the same order (coherent crossfades).
             let names = VelocityLayer.allCases.map { pack.files[KeyGroup.alpha.index][$0.index].map(\.lastPathComponent) }

@@ -79,7 +79,7 @@ Record each key once, at a normal-to-firm strike, and let Switchcraft build the 
 | hard | the recording itself |
 | slam | +5 dB low shelf at 180 Hz, +2 dB into tanh saturation (never exceeds full scale) |
 
-All bundled packs use this.
+All bundled packs use this except Rainy 75 and HHKB Topre, which are sorted by strength.
 
 ### Key-up (`release`)
 
@@ -150,4 +150,12 @@ onset detection (Freesound):
 Scripts/fetch-sound-sources.sh build/sources
 xcrun swiftc -O Scripts/build-sound-packs.swift -o build/build-sound-packs
 build/build-sound-packs build/sources SoundPacks
+```
+
+Rainy 75 and HHKB Topre come from `Scripts/build-strength-packs.swift`, a worked example of
+`sortedByStrength` that uses the same sources:
+
+```sh
+xcrun swiftc -O Scripts/build-strength-packs.swift -o build/build-strength-packs
+build/build-strength-packs build/sources/freesound SoundPacks
 ```

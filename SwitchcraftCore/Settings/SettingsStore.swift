@@ -48,7 +48,7 @@ public final class SettingsStore {
     // Diagnostics
     public var showDebugGraph: Bool { didSet { save(showDebugGraph, .showDebugGraph) } }
 
-    public nonisolated static let defaultPackID = "cherry-mx-brown-pbt"
+    public nonisolated static let defaultPackID = "rainy-75"
     /// `menuBarSymbol` value meaning "the Switchcraft glyph" rather than an SF Symbol name.
     public nonisolated static let brandSymbol = "switchcraft"
 

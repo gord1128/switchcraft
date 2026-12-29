@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Downloads the openly licensed recordings used by Scripts/build-sound-packs.swift.
+# Downloads the openly licensed recordings used by Scripts/build-sound-packs.swift and
+# Scripts/build-strength-packs.swift.
 #   Scripts/fetch-sound-sources.sh build/sources
 set -euo pipefail
 DEST="${1:-build/sources}"
@@ -13,7 +14,9 @@ fetch_repo() { # repo, sparse path, target
 fetch_repo tplai/kbsim src/assets/audio kbsim                 # MIT © Thomas Lai
 fetch_repo hainguyents13/mechvibes src/audio mechvibes        # MIT © 2021 Hai Nguyen
 
-# Freesound previews, both CC0 1.0.
+# Freesound previews, all CC0 1.0.
 curl -fsSL -o "$DEST/freesound/mx-clear.mp3"  https://cdn.freesound.org/previews/412/412926_6895079-hq.mp3   # humi74
 curl -fsSL -o "$DEST/freesound/mx-silent.mp3" https://cdn.freesound.org/previews/572/572978_12523644-hq.mp3  # bonesawmgraw
+curl -fsSL -o "$DEST/freesound/rainy-75.mp3"  https://cdn.freesound.org/previews/815/815614_15899953-hq.mp3  # Techrul
+curl -fsSL -o "$DEST/freesound/hhkb.mp3"      https://cdn.freesound.org/previews/546/546033_12206738-hq.mp3  # grcekh
 echo "Sources in $DEST"
