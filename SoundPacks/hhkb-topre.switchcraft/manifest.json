@@ -4,7 +4,7 @@
   "credits" : "“Keyboard Typing 2 (HHKB, Topre)” by grcekh, freesound.org\/s\/546033, CC0 1.0.",
   "description" : "HHKB Professional Hybrid with 45 g Topre switches: quiet and rounded, with its rustle left in.",
   "formatVersion" : 1,
-  "gain" : 0.52300000000000002,
+  "gain" : 0.443,
   "id" : "hhkb-topre",
   "name" : "HHKB Topre",
   "samples" : {
