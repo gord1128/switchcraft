@@ -51,14 +51,14 @@ snapshot: text at 10 Hz, graph at ≤ 30 fps.
 ```
 CGEventTap (listen-only)          HID callback (~800 Hz)
   key code, CGEvent ns timestamp     XYZ int32 → g, mach timestamp
-        │                                  │ ImpactFilter: HPF 25 Hz ×3 → |d| → noise floor
+        │                                  │ ImpactFilter: HPF 40 Hz ×3 → |d| → noise floor
         ▼                                  ▼
   KeyEvent ──► TypingPipeline.handle ──► SampleRing (4096 samples ≈ 5 s)
                     │ (queue; > 32 pending → dropped + counted)
                     ▼
         wait until ring covers keyTime + post (bounded: post + 6 ms)
         ImpactAnalyzer.measure(window = [t − pre, t + post])
-            peak, floor, magnitude = peak − floor − previous-impact tail
+            peak (becomes the velocity), floor
             outcome: detected / belowNoise / rejectedTooLarge / noData
         VelocityMapper: calibration anchors in log space → sensitivity/gain/gamma → min…max
                     ▼

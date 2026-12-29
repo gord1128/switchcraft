@@ -26,7 +26,7 @@ MacBook Air M5 (`Mac17,3`), macOS 27.0 (26A428), 16 GB:
 | Device present | yes, alongside gyro, ALS, lid angle, `devmotion6`, `cma`, `wakehint` |
 | `IOHIDManagerOpen` as a normal user | `kIOReturnSuccess` |
 | Root required | **no** |
-| Wake properties | `SensorPropertyReportingState`, `SensorPropertyPowerState`, `ReportInterval` written to the `AppleSPUHIDDriver` service with `IORegistryEntrySetCFProperty`, as a normal user. Without them the sensor delivers nothing after a restart |
+| Wake properties | `SensorPropertyReportingState`, `SensorPropertyPowerState`, `BatchInterval`, `ReportInterval` written to the `AppleSPUHIDDriver` service with `IORegistryEntrySetCFProperty`, as a normal user. Without them the sensor delivers nothing after a restart |
 | Callback rate | **801.6 Hz** measured (the `ReportInterval` value doesn't change it) |
 | HID timestamp → callback | p50 0.43 ms, p99 1.1 ms |
 | Gravity at rest | \|a\| ≈ 1.008 g |
@@ -66,16 +66,48 @@ Aligning ~40 isolated keystrokes on the key-event timestamp (median envelope):
  +15 ms  decayed                       ▃
 ```
 
-So the useful window is about −15 ms … +10 ms around the key event. Capturing the bottom-out
-peak costs latency, so the trailing edge (`postMs`) is a setting:
+Capturing the bottom-out peak costs latency, so the trailing edge (`postMs`) is a setting. Upstream
+waits 8 ms; this fork waits 0 (see [MacBook Air M2](#macbook-air-m2)). Upstream's numbers for the M5:
 
 | postMs | peak captured vs. unlimited window (median) | log-correlation with unlimited peak |
 |---|---|---|
 | 0 | 0.75 | 0.84 |
 | 4 | 0.83 | 0.90 |
-| **8 (default)** | **0.99** | **0.95** |
+| 8 | 0.99 | 0.95 |
 | 10 | 1.00 | 0.97 |
 | 12 | 1.00 | 0.99 |
+
+## MacBook Air M2
+
+`Mac14,2`, macOS 27.2.1, about 799 reports a second. Two things differ from the M5 above.
+
+**Reports arrive in batches.** The sensor's firmware holds them back and sends them together. The
+documented HID key `BatchInterval` (µs) sets for how long; left alone it behaves as 10 ms.
+
+| `BatchInterval` | HID timestamp → callback | Switchcraft's CPU use |
+|---|---|---|
+| not set | p50 8.0 ms, p90 17.4 ms | 1.2 % |
+| 2500 | p50 1.6 ms, p90 2.8 ms | 2.0 % |
+| **1000 (used)** | **p50 0.3 ms, p90 1.7 ms** | **2.5 %** |
+
+**The whole Mac bounces.** Every press leaves it moving at 25–30 Hz, longer than the gap to the next
+key, and that drowned the presses that followed. Three changes came out of one person typing a
+sentence softly, normally and hard (145 presses):
+
+- The high-pass moved from 25 to 40 Hz, so a press depends less on the one before it (correlation
+  0.13 instead of 0.30).
+- The adaptive noise floor is no longer subtracted. Typing itself raised it to about half the height
+  of the peaks.
+- The window ends at the key event. How often a press from the harder sentence measures stronger:
+
+| Window | soft < normal | normal < hard | soft < hard |
+|---|---|---|---|
+| **−20 … 0 ms (default)** | **79 %** | **80 %** | **93 %** |
+| −20 … +5 ms | 82 % | 78 % | 95 % |
+| −20 … +8 ms | 83 % | 77 % | 96 % |
+
+Upstream's detector scored 64 %, 68 % and 78 % on an earlier run of the same test, with batching
+already turned off. It is one typist on one surface, so treat the numbers as a direction, not a spec.
 
 ## Re-running the measurements
 
@@ -93,7 +125,8 @@ live graph shows key events, correlation windows and detected impacts.
 
 Only one Mac was available. Untested and therefore unknown:
 
-- M1–M4 MacBook Air/Pro (the reference reports M2+ and was tested on an M3 Pro).
+- M1, M3 and M4 MacBook Air/Pro and the M2 Pro (the reference was tested on an M3 Pro), and this
+  fork's settings on the M5.
 - Whether older macOS versions (14, 15) also allow non-root access.
 - Desktop Macs: no SPU accelerometer is expected → `UNSUPPORTED_SENSOR`.
 - Intel Macs: not supported (the target is arm64-only).

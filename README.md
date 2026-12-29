@@ -22,6 +22,8 @@ a recording of a real switch to match. Soft presses sound soft. Hard presses sou
 > - **Two packs sorted by strength**, Rainy 75 and HHKB Topre. Each press plays a real strike of about
 >   that force, so the sound itself changes as you type harder, not only its volume. The space bar
 >   has strikes of its own.
+> - **Tuned on a MacBook Air M2.** Sounds no longer wait for the sensor, and soft and hard presses
+>   come out clearly apart ([measurements](docs/SENSOR.md#macbook-air-m2)).
 > - **No updater and no network access.** An upstream update would replace these packs.
 > - **Your alert volume is left alone** unless you turn on *Silence the "invalid key" beep*.
 >
@@ -52,7 +54,7 @@ Silicon MacBooks carry a motion sensor that macOS doesn't expose through any pub
 Switchcraft reads it directly at about 800 samples a second, as your user, with no root helper.
 
 <p align="center">
-  <img src="docs/images/keystroke.svg" alt="Impact against time for four key presses, soft to slam. Each press shows a small finger-strike burst about 8 ms before the key event and a larger bottom-out peak about 7 ms after it, inside a shaded listening window from minus 15 to plus 8 ms. The four presses map to velocities 0.17, 0.37, 0.66 and 0.91: the soft, medium, hard and slam layers" width="820">
+  <img src="docs/images/keystroke.svg" alt="Impact against time for four key presses, soft to slam. Each press shows a small finger-strike burst about 8 ms before the key event, inside a shaded listening window from minus 20 to 0 ms, and a larger bottom-out peak about 7 ms after the event, outside it. The four presses map to velocities 0.14, 0.18, 0.54 and 0.84" width="820">
 </p>
 
 <p align="center">
@@ -62,13 +64,13 @@ Switchcraft reads it directly at about 800 samples a second, as your user, with 
 </p>
 
 The finger hits the keycap before macOS registers the key, and the switch bottoms out about
-7 ms after. Switchcraft listens from 15 ms before each key event to 8 ms after, takes the
-strongest impact in that window, and maps it to a velocity between 0 and 1 using your own
-calibration.
+7 ms after. Switchcraft takes the strongest impact in the 20 ms before each key event and maps it
+to a velocity between 0 and 1 using your own calibration. It doesn't wait for the bottom-out: that
+would delay every sound and barely improve the reading.
 
 ```mermaid
 flowchart LR
-  K["Key press<br/>key code + time"] --> W["Listening window<br/>−15 … +8 ms"]
+  K["Key press<br/>key code + time"] --> W["Listening window<br/>−20 … 0 ms"]
   A["Motion sensor<br/>~800 Hz"] --> F["High-pass filter<br/>noise floor"] --> W
   W --> V["Velocity 0–1<br/>your calibration"]
   V --> L["Two velocity layers of one hit,<br/>or a strike of that force"]
@@ -92,13 +94,13 @@ they stand apart from the letters.
 | Surface | State |
 |---|---|
 | Sensor access as a normal user, no helper, no `sudo` | Verified on a MacBook Air M5 (Mac17,3), macOS 27.0: 801.6 samples/s, and on a MacBook Air M2 (Mac14,2), macOS 27.2: about 799 samples/s |
-| Telling soft from hard presses on the M2 | Not yet verified. The factory calibration comes from the M5, so run the calibration once |
+| Telling soft from hard presses on the M2 | One typist, three sentences: a press typed hard measures stronger than one typed softly 93 % of the time. Your hands and desk differ, so run the calibration once |
 | Other Apple Silicon MacBooks | Not yet verified. The approach comes from a project tested on M2 and later |
 | Desktop and Intel Macs | No motion sensor: Switchcraft plays every key at one fixed strength |
 | Impact detection: soft to slam, desk bumps, laptop moved, trackpad clicks, fast typing, two-key chords | Covered by unit tests on deterministic sensor fixtures |
 | No echo after a key | The 20 original packs (1,422 presses and key-ups) checked: no second hit after the attack, reflections end within 15 ms, key-ups sit ≥ 9 dB under the press. Rainy 75 and HHKB Topre keep the double hits heard in their recordings |
 | Swift 6 strict concurrency, Thread Sanitizer | Clean in the original 1.2.0: zero warnings, zero data races in the tests and a live sensor run. Not rerun for this fork |
-| Latency | The listening window adds 8 ms by design. Diagnostics measures key → audio for every press |
+| Latency on the M2 | 0.9 ms from the key event to a scheduled sound (median of 159 presses), then about 3.5 ms of audio buffer. The built-in speakers report another 21 ms, which no app can remove |
 
 ## Install
 

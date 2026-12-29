@@ -68,9 +68,13 @@ If alerts ever stay silent, System Settings › Sound › *Alert volume* resets 
 
 - Diagnostics › Audio › *Estimated latency* is measured from the hardware key event to the
   audio render cycle, plus the device latency CoreAudio reports.
-- In Accelerometer mode Switchcraft waits until the chassis bottom-out impulse has been captured:
-  Advanced › *Correlation window: after key* (default 8 ms). Lower values react faster with less
-  accurate velocity. 0 ms uses only the finger-strike impulse.
+- The built-in speakers add about 20 ms of their own. No app can remove it, and *Estimated latency*
+  leaves most of it out.
+- FineTune and other per-app volume tools capture Switchcraft's sound and play it again, which takes
+  10 ms or more, and their loudness levelling evens out soft and hard presses. Exclude Switchcraft
+  there. In FineTune: the pencil, then the eye next to Switchcraft.
+- Settings › Typing Force › Advanced › *Listen after the key* delays every sound by its value. The
+  default is 0.
 - Bluetooth headphones add 100–250 ms of their own. Use built-in speakers or wired headphones.
 
 ## An echo after every key
