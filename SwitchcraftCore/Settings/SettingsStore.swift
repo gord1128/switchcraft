@@ -79,7 +79,7 @@ public final class SettingsStore {
         randomVariation = Self.load(.randomVariation, defaults, true)
         stereoWidth = Self.load(.stereoWidth, defaults, 0.6)
         roomAmbience = Self.load(.roomAmbience, defaults, 0.3)
-        silenceTypingBeep = Self.load(.silenceTypingBeep, defaults, true)
+        silenceTypingBeep = Self.load(.silenceTypingBeep, defaults, false)
         velocityMode = Self.load(.velocityMode, defaults, .accelerometer)
         fixedVelocity = Self.load(.fixedVelocity, defaults, 0.5)
         simulationSource = Self.load(.simulationSource, defaults, .randomRange)
