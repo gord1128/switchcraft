@@ -1,6 +1,6 @@
 import Foundation
 
-/// key event → (wait for sensor window) → impact measurement → velocity → sound.
+/// key event → impact measurement over the sensor window → velocity → sound.
 ///
 /// Runs on its own serial user-interactive queue: never on the main actor, never on the
 /// sensor or keyboard threads. Events are processed and discarded; nothing is stored.
@@ -120,11 +120,11 @@ public final class TypingPipeline: @unchecked Sendable {
             }
             switch m.outcome {
             case .detected:
-                let v = cfg.mapper.velocity(forImpact: m.magnitude)
+                let v = cfg.mapper.velocity(forImpact: m.peak)
                 fallbackVelocity = fallbackVelocity * 0.8 + v * 0.2
                 return (v, "accelerometer", false)
             case .belowNoise:
-                return (cfg.mapper.velocity(forImpact: m.magnitude), "accelerometer (below noise)", false)
+                return (cfg.mapper.velocity(forImpact: m.peak), "accelerometer (below noise)", false)
             case .rejectedTooLarge, .noData:
                 return (fallbackVelocity, "recent average (\(m.outcome.rawValue))", true)
             }
@@ -138,7 +138,7 @@ public final class TypingPipeline: @unchecked Sendable {
                 let strength = exp(log(0.004) + (log(0.07) - log(0.004)) * rng.unit())
                 let m = SyntheticSignals.simulatedImpact(strength: strength, seed: rng.next(), window: cfg.window)
                 stats.recordMeasurement(m)
-                return (cfg.mapper.velocity(forImpact: m.magnitude), "simulated signal", false)
+                return (cfg.mapper.velocity(forImpact: m.peak), "simulated signal", false)
             }
         }
     }
@@ -146,9 +146,8 @@ public final class TypingPipeline: @unchecked Sendable {
     private func measure(_ event: KeyEvent, ring: SampleRing, cfg: PipelineConfig) -> ImpactMeasurement {
         analyzer.window = cfg.window
         analyzer.detectionSNR = cfg.detectionSNR
-        analyzer.impactDecay = cfg.impactDecay
         let windowEnd = event.time + cfg.window.post
-        // The bottom-out impulse lands after the key event, so wait for samples covering the window.
+        // Reports trail the key by about a millisecond, so wait for samples covering the window.
         let giveUp = max(event.receivedAt, event.time) + cfg.window.post + Self.maxSensorWait
         while ring.latestTime < windowEnd && clock() < giveUp {
             usleep(250)

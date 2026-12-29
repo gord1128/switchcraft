@@ -10,7 +10,7 @@ struct ImpactDetectionTests {
     func measure(_ events: [SyntheticSignals.Event], keys: [Double], duration: Double = 2,
                  noise: Double = 0.0004, window: CorrelationWindow = CorrelationWindow(), seed: UInt64 = 1) -> [ImpactMeasurement] {
         let filtered = SyntheticSignals.filter(SyntheticSignals.generate(duration: duration, noise: noise, events: events, seed: seed))
-        var analyzer = ImpactAnalyzer(window: window)
+        let analyzer = ImpactAnalyzer(window: window)
         return keys.map { analyzer.measure(keyTime: $0, samples: SyntheticSignals.window(filtered, keyTime: $0, window: window)) }
     }
 
@@ -19,31 +19,31 @@ struct ImpactDetectionTests {
         let keys = strengths.indices.map { 100.5 + Double($0) * 0.3 }
         let results = measure(zip(keys, strengths).map { .keypress(at: $0, strength: $1) }, keys: keys)
         #expect(results.allSatisfy { $0.outcome == .detected }, "\(results.map(\.outcome))")
-        let magnitudes = results.map(\.magnitude)
-        #expect(magnitudes == magnitudes.sorted())
+        let peaks = results.map(\.peak)
+        #expect(peaks == peaks.sorted())
         // Each step is clearly distinguishable, not noise.
-        for i in 1..<magnitudes.count { #expect(magnitudes[i] > magnitudes[i - 1] * 1.4) }
+        for i in 1..<peaks.count { #expect(peaks[i] > peaks[i - 1] * 1.4) }
 
-        let velocities = magnitudes.map { VelocityMapper().velocity(forImpact: $0) }
+        let velocities = peaks.map { VelocityMapper().velocity(forImpact: $0) }
         #expect(VelocityMapper.layer(for: velocities[0]) == .soft)
         #expect(VelocityMapper.layer(for: velocities[3]) == .slam)
         #expect(velocities[2] - velocities[0] > 0.3)
     }
 
-    @Test(arguments: [0.004, 0.008, 0.015, 0.03, 0.05])
-    func magnitudeTracksStrength(strength: Double) {
+    @Test(arguments: [0.006, 0.01, 0.015, 0.03, 0.05])
+    func peakTracksStrength(strength: Double) {
         let result = measure([.keypress(at: 100.6, strength: strength)], keys: [100.6])[0]
         #expect(result.outcome == .detected)
-        #expect(result.magnitude > strength * 0.4 && result.magnitude < strength * 1.3, "\(result.magnitude) for \(strength)")
+        #expect(result.peak > strength * 0.4 && result.peak < strength * 0.8, "\(result.peak) for \(strength)")
     }
 
-    @Test func impactPeakLandsAfterKeyEvent() {
+    @Test func strikeIsFoundBeforeTheKeyEvent() {
         let result = measure([.keypress(at: 100.7, strength: Self.hard)], keys: [100.7])[0]
-        #expect(result.peakOffset > 0.003 && result.peakOffset <= 0.008, "offset \(result.peakOffset)")
+        #expect(result.peakOffset > -0.012 && result.peakOffset < 0, "offset \(result.peakOffset)")
     }
 
     @Test func deskBumpIsRejectedAsTooLarge() {
-        let result = measure([.deskBump(at: 100.8, strength: 0.6)], keys: [100.8])[0]
+        let result = measure([.deskBump(at: 100.79, strength: 0.6)], keys: [100.8])[0]
         #expect(result.outcome == .rejectedTooLarge)
     }
 
@@ -51,7 +51,7 @@ struct ImpactDetectionTests {
         let alone = measure([.keypress(at: 101.3, strength: Self.medium)], keys: [101.3])[0]
         let afterBump = measure([.deskBump(at: 100.8, strength: 0.6), .keypress(at: 101.3, strength: Self.medium)], keys: [101.3])[0]
         #expect(afterBump.outcome == .detected)
-        #expect(abs(afterBump.magnitude - alone.magnitude) < alone.magnitude * 0.25)
+        #expect(abs(afterBump.peak - alone.peak) < alone.peak * 0.25)
     }
 
     @Test func slowLaptopMovementIsNotAnImpact() {
@@ -68,7 +68,7 @@ struct ImpactDetectionTests {
         let alone = measure([.keypress(at: 100.6, strength: Self.soft)], keys: [100.6])[0]
         let both = measure([.keypress(at: 100.6, strength: Self.soft), .trackpadClick(at: 100.597, strength: 0.002)], keys: [100.6])[0]
         #expect(both.outcome == .detected)
-        #expect(abs(both.magnitude - alone.magnitude) < alone.magnitude * 0.4)
+        #expect(abs(both.peak - alone.peak) < alone.peak * 0.4)
     }
 
     @Test func rapidTypingKeepsEachKeyIndependent() {
@@ -78,15 +78,15 @@ struct ImpactDetectionTests {
         let results = measure(zip(keys, strengths).map { .keypress(at: $0, strength: $1) }, keys: keys)
         #expect(results.allSatisfy { $0.outcome == .detected })
         for i in stride(from: 0, to: keys.count - 1, by: 2) {
-            #expect(results[i + 1].magnitude > results[i].magnitude * 2, "pair \(i)")
+            #expect(results[i + 1].peak > results[i].peak * 2, "pair \(i)")
         }
     }
 
     @Test func chordSharesOneImpulse() {
-        // Two keys 3 ms apart, one physical impact: both get (about) the full magnitude.
+        // Two keys 3 ms apart, one physical impact: both get (about) the full strength.
         let results = measure([.keypress(at: 100.6, strength: 0.02)], keys: [100.6, 100.603])
         #expect(results.allSatisfy { $0.outcome == .detected })
-        #expect(abs(results[0].magnitude - results[1].magnitude) < results[0].magnitude * 0.2)
+        #expect(abs(results[0].peak - results[1].peak) < results[0].peak * 0.2)
     }
 
     @Test func impulseOutsideTheWindowIsIgnored() {
@@ -94,17 +94,14 @@ struct ImpactDetectionTests {
         #expect(result.outcome == .belowNoise)
     }
 
-    @Test func zeroPostWindowStillSeesTheFingerStrike() {
-        let window = CorrelationWindow(preMs: 15, postMs: 0)
-        let soft = measure([.keypress(at: 100.6, strength: Self.soft)], keys: [100.6], window: window)[0]
-        let hard = measure([.keypress(at: 100.6, strength: Self.hard)], keys: [100.6], window: window)[0]
-        #expect(soft.outcome == .detected && hard.outcome == .detected)
-        #expect(hard.magnitude > soft.magnitude * 2)
+    @Test func waitingAfterTheKeyCatchesTheBottomOut() {
+        let window = CorrelationWindow(preMs: 20, postMs: 8)
+        let result = measure([.keypress(at: 100.7, strength: Self.hard)], keys: [100.7], window: window)[0]
+        #expect(result.peakOffset > 0.003 && result.peakOffset <= 0.008, "offset \(result.peakOffset)")
     }
 
     @Test func noDataWhenTheWindowIsEmpty() {
-        var analyzer = ImpactAnalyzer()
-        #expect(analyzer.measure(keyTime: 5, samples: []).outcome == .noData)
+        #expect(ImpactAnalyzer().measure(keyTime: 5, samples: []).outcome == .noData)
     }
 
     @Test func backgroundVibrationRaisesTheFloorButHardKeysStillRegister() {
@@ -112,10 +109,9 @@ struct ImpactDetectionTests {
             duration: 3, events: [.vibration(frequency: 120, amplitude: 0.0025), .keypress(at: 102.5, strength: Self.hard)]))
         let floorLater = Double(filtered[Int(2.3 * 800)].floor)
         #expect(floorLater > ImpactFilter.defaultFloor * 2, "floor rose to \(floorLater)")
-        var analyzer = ImpactAnalyzer()
-        let result = analyzer.measure(keyTime: 102.5, samples: SyntheticSignals.window(filtered, keyTime: 102.5, window: CorrelationWindow()))
+        let result = ImpactAnalyzer().measure(keyTime: 102.5, samples: SyntheticSignals.window(filtered, keyTime: 102.5, window: CorrelationWindow()))
         #expect(result.outcome == .detected)
-        #expect(result.magnitude > 0.01)
+        #expect(result.peak > Self.hard * 0.3)
     }
 
     @Test func noiseFloorAdaptsDownAndUp() {
@@ -143,7 +139,7 @@ struct ImpactDetectionTests {
         let soft = SyntheticSignals.simulatedImpact(strength: Self.soft, seed: 3)
         let hard = SyntheticSignals.simulatedImpact(strength: Self.hard, seed: 3)
         #expect(soft.outcome == .detected && hard.outcome == .detected)
-        #expect(hard.magnitude > soft.magnitude * 2)
+        #expect(hard.peak > soft.peak * 2)
     }
 
     @Test func fixturesAreDeterministic() {

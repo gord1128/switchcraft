@@ -39,7 +39,6 @@ public final class SettingsStore {
     public var window: CorrelationWindow { didSet { save(window, .window) } }
     public var detectionSNR: Double { didSet { save(detectionSNR, .detectionSNR) } }
     public var minimumNoiseFloor: Double { didSet { save(minimumNoiseFloor, .minimumNoiseFloor) } }
-    public var impactDecayMs: Double { didSet { save(impactDecayMs, .impactDecayMs) } }
 
     // Exclusions
     public var exclusions: [ExcludedApp] { didSet { save(exclusions, .exclusions) } }
@@ -56,7 +55,7 @@ public final class SettingsStore {
         case isEnabled, menuBarSymbol, playRepeats, playReleases, hasCompletedOnboarding, hotKeyEnabled
         case selectedPackID, volume, randomVariation, stereoWidth, roomAmbience, silenceTypingBeep
         case velocityMode, fixedVelocity, simulationSource, randomMin, randomMax
-        case curve, calibration, window, detectionSNR, minimumNoiseFloor, impactDecayMs
+        case curve, calibration, window, detectionSNR, minimumNoiseFloor
         case exclusions, muteWhenMicActive, showDebugGraph
 
         var defaultsKey: String { "fk." + rawValue }
@@ -90,7 +89,6 @@ public final class SettingsStore {
         window = Self.load(.window, defaults, CorrelationWindow())
         detectionSNR = Self.load(.detectionSNR, defaults, 4)
         minimumNoiseFloor = Self.load(.minimumNoiseFloor, defaults, 0.0002)
-        impactDecayMs = Self.load(.impactDecayMs, defaults, 15)
         exclusions = Self.load(.exclusions, defaults, [])
         muteWhenMicActive = Self.load(.muteWhenMicActive, defaults, false)
         showDebugGraph = Self.load(.showDebugGraph, defaults, true)
@@ -109,7 +107,6 @@ public final class SettingsStore {
         c.randomMax = randomMax
         c.window = window
         c.detectionSNR = detectionSNR
-        c.impactDecay = impactDecayMs / 1000
         c.mapper = VelocityMapper(calibration: calibration, curve: curve)
         c.excludedBundleIDs = Set(exclusions.map(\.bundleID))
         c.muteWhenMicActive = muteWhenMicActive
@@ -121,7 +118,6 @@ public final class SettingsStore {
         window = CorrelationWindow()
         detectionSNR = 4
         minimumNoiseFloor = 0.0002
-        impactDecayMs = 15
     }
 
     public func resetCalibration() { calibration = .factoryDefault }

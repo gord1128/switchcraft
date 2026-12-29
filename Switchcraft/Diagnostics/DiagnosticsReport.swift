@@ -83,7 +83,6 @@ struct DiagnosticsReport {
             ]),
             Section(title: "Typing force", rows: [
                 ("Mode", settings.velocityMode.displayName),
-                ("Impact", mg(m?.magnitude)),
                 ("Mapped velocity", stats.lastVelocity.map { String(format: "%.3f", $0) } ?? "—"),
                 ("Current tier", stats.lastVelocity.map { VelocityMapper.layer(for: $0).displayName } ?? "—"),
                 ("Source", stats.lastVelocitySource),

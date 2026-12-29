@@ -68,7 +68,9 @@ struct Biquad: Sendable {
 /// raw XYZ → 2nd-order high-pass per axis (removes gravity and slow laptop movement)
 /// → dynamic magnitude → adaptive noise floor.
 public struct ImpactFilter: Sendable {
-    public static let defaultCutoff = 25.0
+    /// On a soft surface every press leaves the whole Mac bouncing at 25–30 Hz, longer than the gap to
+    /// the next key. A 25 Hz cutoff let that bounce through, and it drowned the next press.
+    public static let defaultCutoff = 40.0
     public static let defaultFloor = 0.0006
 
     public private(set) var sampleRate: Double

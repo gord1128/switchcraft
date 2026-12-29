@@ -53,11 +53,11 @@ struct SettingsStoreTests {
     @Test func pipelineConfigReflectsSettings() {
         let s = SettingsStore(defaults: freshDefaults())
         s.exclusions = [ExcludedApp(bundleID: "a", name: "A"), ExcludedApp(bundleID: "b", name: "B")]
-        s.impactDecayMs = 20
+        s.window.preMs = 12
         s.fixedVelocity = 0.7
         let c = s.pipelineConfig
         #expect(c.excludedBundleIDs == ["a", "b"])
-        #expect(abs(c.impactDecay - 0.02) < 1e-12)
+        #expect(c.window.preMs == 12)
         #expect(c.fixedVelocity == 0.7)
         #expect(c.mapper.calibration == s.calibration)
     }
@@ -74,7 +74,7 @@ struct SettingsStoreTests {
     @Test func resetsRestoreDefaultsButKeepSensitivity() {
         let s = SettingsStore(defaults: freshDefaults())
         s.curve = VelocityCurve(sensitivity: 0.8, gain: 3, gamma: 2, minVelocity: 0.3, maxVelocity: 0.6)
-        s.window.postMs = 0
+        s.window.postMs = 8
         s.calibration.soft = 0.05
         s.resetAdvanced()
         s.resetCalibration()

@@ -76,7 +76,7 @@ struct PipelineTests {
         #expect(output.played[0].keyTime == 100.5)
         let stats = pipeline.stats.snapshot(now: 101.1)
         #expect(stats.lastVelocitySource == "accelerometer")
-        #expect(stats.offsetMedianMs.map { $0 > 2 && $0 < 9 } == true)
+        #expect(stats.offsetMedianMs.map { $0 > -12 && $0 < 0 } == true)
     }
 
     @Test func repeatsAreSilentUnlessEnabled() {
@@ -173,7 +173,7 @@ struct PipelineTests {
     }
 
     @Test func deskBumpUsesRecentAverageInsteadOfSlam() {
-        let sensor = MockAccelerometer(events: [.keypress(at: 100.4, strength: 0.012), .deskBump(at: 101.0, strength: 0.6)])
+        let sensor = MockAccelerometer(events: [.keypress(at: 100.4, strength: 0.012), .deskBump(at: 100.99, strength: 0.6)])
         let (pipeline, keyboard, output) = makePipeline(sensor: sensor)
         keyboard.press(0, at: 100.4)
         keyboard.press(0, at: 101.0)

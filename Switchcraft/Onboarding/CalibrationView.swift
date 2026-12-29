@@ -64,16 +64,19 @@ final class CalibrationSession {
     }
 
     func record(_ measurement: ImpactMeasurement) {
-        guard active, measurement.outcome == .detected else { return }
+        // Compared with the hands-off floor: the adaptive one rises while typing, and going by it
+        // skipped the lighter presses and set every level too high.
+        guard active, let model, measurement.outcome != .rejectedTooLarge,
+              measurement.peak >= noiseFloor * model.settings.detectionSNR else { return }
         switch phase {
         case .soft:
-            soft.append(measurement.magnitude)
+            soft.append(measurement.peak)
             if soft.count >= Self.pressesPerPhase { phase = .normal }
         case .normal:
-            normal.append(measurement.magnitude)
+            normal.append(measurement.peak)
             if normal.count >= Self.pressesPerPhase { phase = .hard }
         case .hard:
-            hard.append(measurement.magnitude)
+            hard.append(measurement.peak)
             if hard.count >= Self.pressesPerPhase { finish() }
         default:
             break

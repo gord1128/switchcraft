@@ -11,7 +11,6 @@ public struct PipelineConfig: Equatable, Sendable {
     public var randomMax = 0.9
     public var window = CorrelationWindow()
     public var detectionSNR = 4.0
-    public var impactDecay = 0.015
     public var mapper = VelocityMapper()
     public var excludedBundleIDs: Set<String> = []
     public var muteWhenMicActive = false

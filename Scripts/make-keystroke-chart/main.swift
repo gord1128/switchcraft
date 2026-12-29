@@ -11,7 +11,7 @@ let presses: [(name: String, strength: Double, color: String)] = [
 ]
 let keyTime = 100.3
 let window = CorrelationWindow()
-let (fromMs, toMs) = (-20.0, 30.0)
+let (fromMs, toMs) = (-30.0, 30.0)
 let (width, height) = (820.0, 330.0)
 let plot = (x: 56.0, y: 34.0, w: 560.0, h: 236.0)
 
@@ -19,14 +19,14 @@ var traces: [(name: String, color: String, points: [(Double, Double)], peak: (Do
 var maxMg = 0.0
 for press in presses {
     let filtered = SyntheticSignals.filter(SyntheticSignals.generate(duration: 0.5, events: [.keypress(at: keyTime, strength: press.strength)], seed: 7))
-    var analyzer = ImpactAnalyzer(window: window)
+    let analyzer = ImpactAnalyzer(window: window)
     let m = analyzer.measure(keyTime: keyTime, samples: SyntheticSignals.window(filtered, keyTime: keyTime, window: window))
     let points = filtered.compactMap { s -> (Double, Double)? in
         let ms = (s.time - keyTime) * 1000
         return ms >= fromMs && ms <= toMs ? (ms, Double(s.dynamic) * 1000) : nil
     }
     maxMg = max(maxMg, points.map(\.1).max() ?? 0)
-    traces.append((press.name, press.color, points, (m.peakOffset * 1000, m.peak * 1000), VelocityMapper().velocity(forImpact: m.magnitude)))
+    traces.append((press.name, press.color, points, (m.peakOffset * 1000, m.peak * 1000), VelocityMapper().velocity(forImpact: m.peak)))
 }
 let top = (maxMg * 1.12 / 10).rounded(.up) * 10
 func x(_ ms: Double) -> Double { plot.x + (ms - fromMs) / (toMs - fromMs) * plot.w }
@@ -37,7 +37,7 @@ var svg = """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 \(Int(width)) \(Int(height))" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <rect width="\(Int(width))" height="\(Int(height))" rx="12" fill="#FBFAFF"/>
 <rect x="\(f(x(-window.preMs)))" y="\(f(plot.y))" width="\(f(x(window.postMs) - x(-window.preMs)))" height="\(f(plot.h))" fill="#6D44D6" fill-opacity="0.08"/>
-<text x="\(f(x(-window.preMs)))" y="\(f(plot.y - 8))" font-size="11" fill="#5B4C8A">listening window −\(Int(window.preMs)) … +\(Int(window.postMs)) ms</text>
+<text x="\(f(x(-window.preMs)))" y="\(f(plot.y - 8))" font-size="11" fill="#5B4C8A">listening window −\(Int(window.preMs)) … \(Int(window.postMs)) ms</text>
 
 """
 for tick in stride(from: 0.0, through: top, by: top / 4) {
@@ -64,9 +64,10 @@ for (i, trace) in traces.enumerated() {
     svg += "<text x=\"662\" y=\"\(f(rowY - 3))\" font-size=\"12\" fill=\"#2A2140\">\(trace.name)</text>\n"
     svg += "<text x=\"662\" y=\"\(f(rowY + 12))\" font-size=\"11\" fill=\"#6E6880\">\(String(format: "%.2f", trace.velocity)) · \(tier) layer</text>\n"
 }
-svg += "<text x=\"640\" y=\"200\" font-size=\"11\" fill=\"#6E6880\">The finger strike starts before</text>\n"
-svg += "<text x=\"640\" y=\"215\" font-size=\"11\" fill=\"#6E6880\">macOS reports the key; the</text>\n"
-svg += "<text x=\"640\" y=\"230\" font-size=\"11\" fill=\"#6E6880\">bottom-out lands ~7 ms after.</text>\n"
+svg += "<text x=\"640\" y=\"200\" font-size=\"11\" fill=\"#6E6880\">The finger strike comes before</text>\n"
+svg += "<text x=\"640\" y=\"215\" font-size=\"11\" fill=\"#6E6880\">macOS reports the key, so the</text>\n"
+svg += "<text x=\"640\" y=\"230\" font-size=\"11\" fill=\"#6E6880\">sound doesn’t wait for the</text>\n"
+svg += "<text x=\"640\" y=\"245\" font-size=\"11\" fill=\"#6E6880\">bottom-out ~7 ms after.</text>\n"
 svg += "</svg>\n"
 try svg.write(toFile: CommandLine.arguments.dropFirst().first ?? "docs/images/keystroke.svg", atomically: true, encoding: .utf8)
 print("Wrote keystroke chart: " + traces.map { "\($0.name) \(String(format: "%.2f", $0.velocity))" }.joined(separator: ", "))

@@ -9,7 +9,8 @@ public enum SyntheticSignals {
     public static let sampleRate = 800.0
 
     public enum Event: Sendable {
-        /// `strength` ≈ resulting peak dynamic acceleration in g (soft ≈ 0.006, hard ≈ 0.03).
+        /// `strength` ≈ peak dynamic acceleration of the bottom-out in g (soft ≈ 0.006, hard ≈ 0.03).
+        /// The finger strike before the key event reaches about half of it.
         case keypress(at: Double, strength: Double)
         case deskBump(at: Double, strength: Double)
         case slowMovement(start: Double, duration: Double, amplitude: Double, frequency: Double)
@@ -56,7 +57,7 @@ public enum SyntheticSignals {
                                        window: CorrelationWindow = CorrelationWindow()) -> ImpactMeasurement {
         let keyTime = 100.3
         let raw = generate(duration: 0.4, events: [.keypress(at: keyTime, strength: strength)], seed: seed)
-        var analyzer = ImpactAnalyzer(window: window)
+        let analyzer = ImpactAnalyzer(window: window)
         let filtered = filter(raw)
         return analyzer.measure(keyTime: keyTime, samples: Self.window(filtered, keyTime: keyTime, window: window))
     }

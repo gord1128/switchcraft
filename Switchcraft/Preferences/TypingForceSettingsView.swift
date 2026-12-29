@@ -58,7 +58,7 @@ struct TypingForceSettingsView: View {
                 .help("Aggressive makes light typing sound harder; Soft needs firmer presses to reach the loud end.")
                 TimelineView(.periodic(from: .now, by: 0.2)) { _ in
                     ResponseCurveView(mapper: VelocityMapper(calibration: settings.calibration, curve: settings.curve),
-                                      lastImpact: model.pipeline.stats.snapshot(now: MonotonicClock.now()).lastMeasurement?.magnitude)
+                                      lastImpact: model.pipeline.stats.snapshot(now: MonotonicClock.now()).lastMeasurement?.peak)
                 }
                 .frame(height: 150)
             } header: {
@@ -117,9 +117,7 @@ private struct AdvancedControls: View {
             row("Listen before the key", value: $settings.window.preMs, range: 0...40, unit: "ms",
                 help: "The finger strike starts about 12 ms before macOS reports the key.")
             row("Listen after the key", value: $settings.window.postMs, range: 0...25, unit: "ms",
-                help: "Adds this much delay before the sound in exchange for catching the bottom-out. 8 ms captures 99 % of it.")
-            row("Impact decay", value: $settings.impactDecayMs, range: 2...80, unit: "ms",
-                help: "How long one impact keeps ringing into the next key during fast typing.")
+                help: "Adds this much delay before every sound to also catch the switch bottoming out. It makes the force only slightly more accurate.")
 
             Picker("Developer simulation", selection: Binding(
                 get: { settings.velocityMode == .simulated ? settings.simulationSource : nil },

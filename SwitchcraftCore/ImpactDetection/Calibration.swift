@@ -1,6 +1,6 @@
 import Foundation
 
-/// Per-machine reference impact magnitudes (g above the noise floor).
+/// Per-machine reference impact magnitudes (g).
 public struct Calibration: Codable, Equatable, Sendable {
     public var noiseFloor: Double
     public var soft: Double
@@ -16,9 +16,9 @@ public struct Calibration: Codable, Equatable, Sendable {
         self.isUserCalibrated = isUserCalibrated
     }
 
-    /// From keystrokes recorded on a MacBook Air M5 (p10 / p50 / p90 peak above floor).
-    public static let factoryDefault = Calibration(noiseFloor: 0.0006, soft: 0.006, normal: 0.012,
-                                                   hard: 0.026, isUserCalibrated: false)
+    /// Medians of three sentences typed softly, normally and hard on a MacBook Air M2.
+    public static let factoryDefault = Calibration(noiseFloor: 0.0004, soft: 0.0065, normal: 0.0095,
+                                                   hard: 0.0155, isUserCalibrated: false)
 
     public enum FitError: Error, Equatable, LocalizedError {
         case notEnoughSamples(VelocityLayer, got: Int, need: Int)
