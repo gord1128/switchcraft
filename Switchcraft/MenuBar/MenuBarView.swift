@@ -59,11 +59,6 @@ struct MenuBarView: View {
                 row("Settings…", systemImage: "gearshape") { open(.settings) }
                     .keyboardShortcut(",", modifiers: .command)
                 row("Diagnostics…", systemImage: "stethoscope") { open(.diagnostics) }
-                row(model.updates.availableVersion.map { "Update to \($0)…" } ?? "Check for Updates…",
-                    systemImage: model.updates.availableVersion == nil ? "arrow.triangle.2.circlepath" : "arrow.down.circle") {
-                    NSApp.keyWindow?.close()
-                    model.updates.checkForUpdates()
-                }
             }
             .padding(.horizontal, -6)
 

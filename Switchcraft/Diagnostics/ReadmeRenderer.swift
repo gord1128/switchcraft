@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 import SwitchcraftCore
 
-/// Debug-only: renders the README images from the real views, in memory.
+/// Debug-only: renders the README image from the real views, in memory.
 ///   Switchcraft.app/Contents/MacOS/Switchcraft --render-readme <dir>
 @MainActor
 enum ReadmeRenderer {
@@ -23,12 +23,9 @@ enum ReadmeRenderer {
         SnapshotRenderer.render(HeroImage().environment(model).environment(\.controlActiveState, .key),
                                 size: CGSize(width: 1200, height: 680), appearance: .aqua,
                                 to: directory.appendingPathComponent("hero.png"))
-        SnapshotRenderer.render(InstallImage().environment(\.controlActiveState, .key),
-                                size: CGSize(width: 760, height: 540), appearance: .aqua,
-                                to: directory.appendingPathComponent("install.png"))
         model.keyboard.stop()
         model.requireSensor("readme", false)
-        print("Rendered README images to \(directory.path)")
+        print("Rendered the README image to \(directory.path)")
         exit(0)
     }
 }
@@ -81,33 +78,6 @@ private struct HeroImage: View {
             }
         }
         .frame(width: 1200, height: 680)
-    }
-}
-
-private struct InstallImage: View {
-    var body: some View {
-        ZStack {
-            Color(red: 0.96, green: 0.95, blue: 0.99)
-            WindowFrame(title: "Switchcraft") {
-                ZStack(alignment: .topLeading) {
-                    if let background = NSImage(contentsOfFile: "build/dmg/background@2x.png") {
-                        Image(nsImage: background).resizable().frame(width: 660, height: 400)
-                    }
-                    icon(NSImage(named: "AppIcon") ?? NSApp.applicationIconImage, label: "Switchcraft", center: CGPoint(x: 170, y: 160))
-                    icon(NSWorkspace.shared.icon(forFile: "/Applications"), label: "Applications", center: CGPoint(x: 490, y: 160))
-                }
-                .frame(width: 660, height: 400)
-            }
-        }
-        .frame(width: 760, height: 540)
-    }
-
-    private func icon(_ image: NSImage, label: String, center: CGPoint) -> some View {
-        VStack(spacing: 6) {
-            Image(nsImage: image).resizable().frame(width: 112, height: 112)
-            Text(label).font(.system(size: 13))
-        }
-        .position(x: center.x, y: center.y + 18)
     }
 }
 #endif

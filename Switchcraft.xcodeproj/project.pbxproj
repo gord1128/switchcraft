@@ -17,7 +17,6 @@
 		2E05E2843E69BC45C28AE21B /* MenuBarIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 1500116F22EC106545EA6410 /* MenuBarIcon@2x.png */; };
 		35243AAA455D0560715847C4 /* SwitchcraftCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7BACD6851624BCD6526B0427 /* SwitchcraftCore.framework */; };
 		35E437A7BA51CF2F9D6E21B4 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D45A5B04B4CD4BA5C2FCB77 /* Models.swift */; };
-		386824324F9C0E33E5B1ED9D /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 7724154FA255BF2786513C81 /* Sparkle */; };
 		3A05A9138ECA52147E5B98AB /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 6583A7D79C358D999DB190D1 /* AppIcon.icns */; };
 		3D5F77D160932819D4A252D4 /* SoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69A6E932E433C668835041E0 /* SoundEngine.swift */; };
 		4019DB402AD05979130835F5 /* MonotonicClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D92BBC38344AC236B49A76 /* MonotonicClock.swift */; };
@@ -27,7 +26,6 @@
 		45A73242CE583400083DABEF /* ImpactGraphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37BB1A6E0B49BEBEB70C0197 /* ImpactGraphView.swift */; };
 		46B382E397FC808666D40556 /* PipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EDB7D82D6B2A83A18B8A174 /* PipelineTests.swift */; };
 		4B91BBFB4FCF563076DC0CE0 /* KeyLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B03D448614ED647B43D659 /* KeyLayout.swift */; };
-		4C5F0AE647D5A2855E8AF19F /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C4A1BC13F9C80657FB9B19 /* UpdateChecker.swift */; };
 		4C9867C85DC078582112C887 /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21E2FD214F9D813E7B71BA6 /* DiagnosticsView.swift */; };
 		53FF2FA41455F7D271EACFCE /* KeyboardMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3834D7B0EE426DEA3E1ADAE /* KeyboardMonitor.swift */; };
 		5AAD227FFF86A44566761EE6 /* ImpactAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1687602EDEF86FFE1D67995 /* ImpactAnalyzer.swift */; };
@@ -121,7 +119,6 @@
 
 /* Begin PBXFileReference section */
 		02F96494B7E9424C327F35D0 /* AlertBeepSuppressor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertBeepSuppressor.swift; sourceTree = "<group>"; };
-		05C4A1BC13F9C80657FB9B19 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
 		0C8529E9853CEF3F1340F98E /* SnapshotRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotRenderer.swift; sourceTree = "<group>"; };
 		11F37127069357BFED148822 /* SyntheticSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntheticSignals.swift; sourceTree = "<group>"; };
 		14E0D18337DF0F0F6A4433D1 /* SoundPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundPack.swift; sourceTree = "<group>"; };
@@ -202,7 +199,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				BA6425077196077A165489FC /* SwitchcraftCore.framework in Frameworks */,
-				386824324F9C0E33E5B1ED9D /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -374,7 +370,6 @@
 				322C6FFD8F8C5666A72BB12E /* GlobalHotKey.swift */,
 				A9175A1493DE2007D75A0F85 /* SwitchcraftApp.swift */,
 				E6A184038FF766ED8443A23A /* SystemMonitor.swift */,
-				05C4A1BC13F9C80657FB9B19 /* UpdateChecker.swift */,
 				758882E1463377AF04F46DE8 /* WindowCoordinator.swift */,
 			);
 			path = Application;
@@ -509,7 +504,6 @@
 			);
 			name = Switchcraft;
 			packageProductDependencies = (
-				7724154FA255BF2786513C81 /* Sparkle */,
 			);
 			productName = Switchcraft;
 			productReference = 411968536B8984E353C1AC73 /* Switchcraft.app */;
@@ -567,9 +561,6 @@
 			);
 			mainGroup = 3FD9032FC0E7F64B4E8891F3;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				32C97E684755250E25AB2D82 /* XCRemoteSwiftPackageReference "Sparkle" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 19034343222B8BCADC1AABBE /* Products */;
 			projectDirPath = "";
@@ -629,7 +620,6 @@
 				7405FF52DC297EF6D0C7C262 /* SwitchcraftApp.swift in Sources */,
 				8606043236675010AA9DF467 /* SystemMonitor.swift in Sources */,
 				0502B1E49ED0817A739DFA63 /* TypingForceSettingsView.swift in Sources */,
-				4C5F0AE647D5A2855E8AF19F /* UpdateChecker.swift in Sources */,
 				B7678BF47EC4EACA3ACD3B5A /* VoiceMixer.swift in Sources */,
 				884A3FB7CE41FC92A979481B /* WindowCoordinator.swift in Sources */,
 			);
@@ -753,7 +743,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 16;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
@@ -771,12 +761,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
-				SPARKLE_FEED_URL = "https://github.com/mustafa4101996ahmed/switchcraft/releases/latest/download/appcast.xml";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
@@ -872,7 +861,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 16;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
@@ -896,13 +885,12 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
-				SPARKLE_FEED_URL = "https://github.com/mustafa4101996ahmed/switchcraft/releases/latest/download/appcast.xml";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -978,25 +966,6 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		32C97E684755250E25AB2D82 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.10.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		7724154FA255BF2786513C81 /* Sparkle */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 32C97E684755250E25AB2D82 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 88834B6D82910F4AD1B2AEA5 /* Project object */;
 }

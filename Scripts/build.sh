@@ -20,22 +20,15 @@ APP="build/DerivedData/Build/Products/$CONFIG/Switchcraft.app"
 rm -rf build/Switchcraft.app
 ditto "$APP" build/Switchcraft.app
 
-# Sign with the local identity from Scripts/setup-signing.sh when it exists: a stable identity
-# keeps the Input Monitoring permission across rebuilds. Otherwise the ad-hoc signature stays.
+# Sign with an Apple Development identity, or the local one from Scripts/setup-signing.sh: a stable
+# identity keeps the Input Monitoring permission across rebuilds. Otherwise the ad-hoc signature stays.
 IDENTITY=$(security find-identity -p codesigning "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null \
-  | awk '/"Switchcraft Local Signing"/ {print $2; exit}')
+  | awk '/"Apple Development: |"Switchcraft Local Signing"/ {print $2; exit}')
 if [[ -n "$IDENTITY" ]]; then
-  # Sparkle's helpers are re-signed too, so the whole update path carries the same identity. Its XPC
-  # services exist only for sandboxed apps; Switchcraft isn't sandboxed, so they're dropped.
-  SPARKLE=build/Switchcraft.app/Contents/Frameworks/Sparkle.framework
-  rm -rf "$SPARKLE/Versions/B/XPCServices" "$SPARKLE/XPCServices"
-  codesign --force --sign "$IDENTITY" -o runtime "$SPARKLE/Versions/B/Autoupdate"
-  codesign --force --sign "$IDENTITY" -o runtime "$SPARKLE/Versions/B/Updater.app"
-  codesign --force --sign "$IDENTITY" "$SPARKLE"
   codesign --force --sign "$IDENTITY" build/Switchcraft.app/Contents/Frameworks/SwitchcraftCore.framework
   codesign --force --sign "$IDENTITY" build/Switchcraft.app
   codesign --verify --strict build/Switchcraft.app
-  echo "Signed with Switchcraft Local Signing"
+  echo "Signed with $IDENTITY"
 else
   echo "Ad-hoc signed (run Scripts/setup-signing.sh once to keep permissions across rebuilds)"
 fi
