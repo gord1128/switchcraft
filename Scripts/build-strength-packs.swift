@@ -224,7 +224,7 @@ for source in sources {
     func median(_ strikes: [Strike], _ value: (Strike) -> Double) -> Double { percentile(strikes.map(value), 0.5) }
 
     let crisp = usual(all.map(\.crisp)), mid = usual(all.map(\.mid))
-    let letters = all.filter { crisp.contains($0.crisp) && mid.contains($0.mid) }
+    let letters = all.filter { crisp.contains($0.crisp) && mid.contains($0.mid) && $0.hitsAtOnce }
     let letterLadder = ladder(letters, levels: usual(all.map(\.level)), tone: source.tone)
 
     // One key sounds alike every time: a strike far from the median tone is a bump or an upstroke.
