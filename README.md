@@ -8,21 +8,33 @@
 Switchcraft feels how hard each key lands through the MacBook's built-in motion sensor and plays
 a recording of a real switch to match. Soft presses sound soft. Hard presses sound hard.
 
-[![Download for Mac](https://img.shields.io/badge/download-Switchcraft.dmg-6D44D6?logo=apple&logoColor=white)](https://github.com/mustafa4101996ahmed/switchcraft/releases/latest/download/Switchcraft.dmg)
-[![Tests](https://github.com/mustafa4101996ahmed/switchcraft/actions/workflows/tests.yml/badge.svg)](https://github.com/mustafa4101996ahmed/switchcraft/actions/workflows/tests.yml)
 [![MIT](https://img.shields.io/badge/licence-MIT-007ec6)](LICENSE)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-1f1f1f)
 ![Apple Silicon MacBooks](https://img.shields.io/badge/Apple%20Silicon-MacBook-0a7ea4)
-![Network: update check only](https://img.shields.io/badge/network-update%20check%20only-6b7785)
+![Network: none](https://img.shields.io/badge/network-none-6b7785)
 
 </div>
+
+> [!NOTE]
+> This is a fork of [mustafa4101996ahmed/switchcraft](https://github.com/mustafa4101996ahmed/switchcraft)
+> 1.2.0, which does nearly all of the work. What is different here:
+>
+> - **Two packs sorted by strength**, Rainy 75 and HHKB Topre. Each press plays a real strike of about
+>   that force, so the sound itself changes as you type harder, not only its volume. The space bar
+>   has strikes of its own.
+> - **No updater and no network access.** An upstream update would replace these packs.
+> - **Your alert volume is left alone** unless you turn on *Silence the "invalid key" beep*.
+>
+> There is nothing to download here: [build it from source](#build-from-source), or get the original
+> app from [its releases](https://github.com/mustafa4101996ahmed/switchcraft/releases).
 
 <p align="center">
   <img src="docs/images/hero.png" alt="The Switchcraft menu-bar panel next to its Sound settings: a status line reading Listening, a typing-force meter filled to Hard, the NovelKeys Cream switch selected, volume and sensitivity sliders, and a list of switches with stem-colour swatches" width="880">
 </p>
 
 <p align="center">
-  <em>The menu-bar panel and Sound settings, rendered from the app's own views.<br>
+  <em>The original app's menu-bar panel and Sound settings, rendered from its own views. This fork has
+  no Check for Updates and lists two more switches.<br>
   The meter shows how hard your last key landed, from soft to slam.</em>
 </p>
 
@@ -59,57 +71,48 @@ flowchart LR
   K["Key press<br/>key code + time"] --> W["Listening window<br/>−15 … +8 ms"]
   A["Motion sensor<br/>~800 Hz"] --> F["High-pass filter<br/>noise floor"] --> W
   W --> V["Velocity 0–1<br/>your calibration"]
-  V --> L["Two velocity layers<br/>of one real hit"]
+  V --> L["Two velocity layers of one hit,<br/>or a strike of that force"]
   L --> S["Stereo by key position<br/>early reflections"]
   S --> O["Speakers"]
 ```
 
-Each pack stores single real hits. At load, Switchcraft generates four layers from every hit:
+Most packs store single real hits. At load, Switchcraft generates four layers from every hit:
 soft and medium are darker and quieter, hard is the recording itself, slam adds bottom-out
 weight. A press at 0.4 blends the two nearest layers. Both come from the same hit, so the blend
 changes brightness and never pitch or timing. Each key keeps its own recording and sits where it
 is on the keyboard, so the click comes from under your finger.
 
+Rainy 75 and HHKB Topre have no layers. Each holds 48 steps from a soft strike to a hard one, cut
+from real typing, and a press plays one of the five closest to its velocity, never the same one twice
+in a row. The space bar's strikes come from the same recordings, lowered by about five semitones so
+they stand apart from the letters.
+
 ### What is verified today
 
 | Surface | State |
 |---|---|
-| Sensor access as a normal user, no helper, no `sudo` | Verified on a MacBook Air M5 (Mac17,3), macOS 27.0: 801.6 samples/s |
-| Other Apple Silicon MacBooks (M1–M4) | Not yet verified. The approach comes from a project tested on M2 and later |
+| Sensor access as a normal user, no helper, no `sudo` | Verified on a MacBook Air M5 (Mac17,3), macOS 27.0: 801.6 samples/s, and on a MacBook Air M2 (Mac14,2), macOS 27.2: about 799 samples/s |
+| Telling soft from hard presses on the M2 | Not yet verified. The factory calibration comes from the M5, so run the calibration once |
+| Other Apple Silicon MacBooks | Not yet verified. The approach comes from a project tested on M2 and later |
 | Desktop and Intel Macs | No motion sensor: Switchcraft plays every key at one fixed strength |
 | Impact detection: soft to slam, desk bumps, laptop moved, trackpad clicks, fast typing, two-key chords | Covered by unit tests on deterministic sensor fixtures |
-| No echo after a key | Every bundled clip (1,422 presses and key-ups) checked: no second hit after the attack, reflections end within 15 ms, key-ups sit ≥ 9 dB under the press |
-| Swift 6 strict concurrency, Thread Sanitizer | Clean: zero warnings, zero data races in the tests and a live sensor run |
+| No echo after a key | The 20 original packs (1,422 presses and key-ups) checked: no second hit after the attack, reflections end within 15 ms, key-ups sit ≥ 9 dB under the press. Rainy 75 and HHKB Topre keep the double hits heard in their recordings |
+| Swift 6 strict concurrency, Thread Sanitizer | Clean in the original 1.2.0: zero warnings, zero data races in the tests and a live sensor run. Not rerun for this fork |
 | Latency | The listening window adds 8 ms by design. Diagnostics measures key → audio for every press |
-| Gatekeeper | Not notarized yet: one "Open Anyway" the first time you open it |
 
 ## Install
 
 **You need** an Apple Silicon MacBook on macOS 14 or later.
 
-1. Download **[Switchcraft.dmg](https://github.com/mustafa4101996ahmed/switchcraft/releases/latest/download/Switchcraft.dmg)**
-   and open it.
-2. Drag **Switchcraft** into **Applications**.
-3. Open it. The first time, macOS says it can't check the app: open
-   **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**.
-4. Follow the setup guide and allow **Input Monitoring** when it asks.
-
-<p align="center">
-  <img src="docs/images/install.png" alt="The Switchcraft installer window: the app icon, an arrow, the Applications folder, and the line Drag Switchcraft to Applications, with first-open instructions underneath" width="560">
-</p>
-
-> [!NOTE]
-> Switchcraft isn't signed with an Apple Developer ID yet, which is why macOS asks once. It has no
-> analytics and sends nothing from your Mac. Its only network request is a daily check of GitHub for
-> a newer release. From 1.2 on, updates install from inside the app: click **Install Update** and
-> Switchcraft replaces itself and reopens, with no second Open Anyway (menu-bar icon › Check for
-> Updates… any time). Updates keep their Input Monitoring permission, because every release is
-> signed with the same local identity.
+1. [Build it from source](#build-from-source). `Scripts/install.sh` puts it in **Applications**,
+   replacing the original Switchcraft if you have it, and opens it.
+2. Follow the setup guide and allow **Input Monitoring** when it asks.
+3. Calibrate with soft, normal and hard presses.
 
 After setup Switchcraft lives in the menu bar. `⌃⌥⌘K` turns the sounds on or off from any app,
 and `⌘,` opens Settings while the panel is open.
 
-## The 20 switches
+## The 22 switches
 
 | Family | Switches | Recordings |
 |---|---|---|
@@ -120,6 +123,7 @@ and `⌘,` opens Settings while the panel is open.
 | Tactile | Holy Panda, Topre | kbsim |
 | Clicky | Kailh Box Navy, Alps SKCM Blue | kbsim |
 | Vintage | Buckling Spring | kbsim |
+| Sorted by strength | Rainy 75, HHKB Topre | 48 steps from soft to hard for the letters and 48 for the space bar, cut from real typing sessions, no key-ups ([Techrul](https://freesound.org/s/815614/), [grcekh](https://freesound.org/s/546033/), CC0) |
 
 Openly licensed recordings of Cherry MX Silver, Green, White and Grey don't exist yet, so those
 aren't included rather than faked. Record your own and drop the folder onto the switch list:
@@ -134,10 +138,10 @@ Switchcraft hears the keyboard, so it is built to keep that harmless.
 |---|---|
 | Keystrokes | A listen-only tap reads the key code and timestamp. Characters are never requested, so words can't be rebuilt |
 | History | Each press is processed and discarded in milliseconds. Nothing is stored or logged |
-| Network | Once a day [Sparkle](https://sparkle-project.org) reads the update feed attached to the latest GitHub release. Nothing about you or your typing is sent. Updates are only installed if they carry the release signing key's signature. Sparkle is the one third-party dependency |
+| Network | None: no networking code and no third-party dependency |
 | Microphone | Never opened. "Mute while the microphone is in use" reads CoreAudio's public *is-recording* flag |
 | Password fields | macOS hides them from every app, Switchcraft included |
-| The alert beep | Lowered only while you type and restored a second later, even after a crash |
+| The alert beep | Left alone unless you turn that on; then lowered only while you type and restored a second later, even after a crash |
 
 ## Build from source
 
@@ -145,21 +149,21 @@ Switchcraft hears the keyboard, so it is built to keep that harmless.
 generated project is committed.
 
 ```bash
-git clone https://github.com/mustafa4101996ahmed/switchcraft ~/Switchcraft && cd ~/Switchcraft
+git clone https://github.com/gord1128/switchcraft ~/Switchcraft && cd ~/Switchcraft
 Scripts/setup-signing.sh     # once: a local signing identity, so rebuilds keep their permissions
+                             # (not needed if you have an Apple Development certificate)
 Scripts/install.sh           # build Release, install to /Applications, launch
 ```
 
 ```bash
 Scripts/build.sh             # build/Switchcraft.app only
 Scripts/test.sh              # the unit tests
-Scripts/release.sh 1.1.0     # build/Switchcraft.dmg; add --publish to tag and upload a release
 ```
 
 ## Tests
 
 ```bash
-Scripts/test.sh              # 81 tests in 11 suites, under a second
+Scripts/test.sh              # 84 tests in 12 suites, under a second
 ```
 
 The suites cover key classification, velocity mapping and calibration, sound-pack parsing and
@@ -189,9 +193,9 @@ Switchcraft/           the app: SwiftUI + AppKit
   SoundPacks/          bundled and imported pack library
   Components/          shared views: status label, force meter, stem swatches
 SwitchcraftCore/       pure logic, all unit-tested: DSP, velocity, packs, settings, pipeline
-SwitchcraftTests/      81 tests in 11 suites
-SoundPacks/            the 20 switches, built by Scripts/build-sound-packs.swift
-Scripts/               build, test, install, release, signing, pack and image generators
+SwitchcraftTests/      84 tests in 12 suites
+SoundPacks/            the 22 switches, built by Scripts/build-sound-packs.swift and build-strength-packs.swift
+Scripts/               build, test, install, signing, pack and image generators
 docs/                  architecture, sensor research, pack format, troubleshooting
 LICENSES/              third-party licences, also shipped inside the app
 ```
@@ -208,19 +212,9 @@ path runs on its own threads and never waits on the main thread or the disk.
 | [`docs/SOUNDPACK_FORMAT.md`](docs/SOUNDPACK_FORMAT.md) | Make your own switch pack: layout, manifest, generated layers, fallbacks |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | No sound, every key the same, late sounds, echo, only modifier keys sounding, the alert beep |
 
-## Star History
-
-<a href="https://www.star-history.com/?repos=mustafa4101996ahmed%2Fswitchcraft&type=timeline&logscale=&releases=&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=mustafa4101996ahmed/switchcraft&type=timeline&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=mustafa4101996ahmed/switchcraft&type=timeline&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=mustafa4101996ahmed/switchcraft&type=timeline&legend=bottom-right" />
- </picture>
-</a>
-
 ## Licence
 
 [MIT](LICENSE). Use it, fork it, ship it. The bundled recordings and the sensor approach keep
 their own licences, listed in [`LICENSES/`](LICENSES): mechvibes and kbsim (MIT), Freesound
 (CC0), [olvvier/apple-silicon-accelerometer](https://github.com/olvvier/apple-silicon-accelerometer)
-(MIT), [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT).
+(MIT).
