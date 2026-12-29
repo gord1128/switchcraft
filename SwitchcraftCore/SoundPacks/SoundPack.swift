@@ -17,6 +17,9 @@ public struct SoundPackManifest: Codable, Equatable, Sendable {
     /// When true, every press recording is a full-force hit and Switchcraft generates the
     /// soft/medium/hard/slam layers from it at load time (see `LayerDerivation`).
     public var deriveVelocityLayers: Bool?
+    /// When true, a group's press recordings run from the softest strike to the hardest, all at the
+    /// same level, and each press plays one near its velocity (see `StrengthPicker`).
+    public var sortedByStrength: Bool?
     /// group → layer → relative file paths. Layers: soft, medium, hard, slam, plus optional
     /// `release` (key-up). When omitted, `sounds/<group>/<layer>/*` is scanned.
     public var samples: [String: [String: [String]]]?
@@ -56,8 +59,9 @@ public struct SoundPack: Identifiable, Equatable, Sendable {
     public var name: String { manifest.name }
     /// Layers are generated from single hits; `files` then holds the same hits in every layer.
     public var derivesLayers: Bool { manifest.deriveVelocityLayers ?? false }
+    public var playsByStrength: Bool { manifest.sortedByStrength ?? false }
     public var gain: Double { manifest.gain ?? 1 }
-    public var sampleCount: Int { files.reduce(0) { $0 + $1.reduce(0) { $0 + $1.count } } }
+    public var sampleCount: Int { Set(files.joined().joined()).count }
 
     /// Recordings for `group`/`layer`, falling back to the nearest recorded layer, then to the
     /// group's fallback chain, then to any group with recordings.
@@ -164,8 +168,8 @@ public enum SoundPackLoader {
             }
         }
         guard files.contains(where: { $0.contains { !$0.isEmpty } }) else { throw SoundPackError.noSamples }
-        if manifest.deriveVelocityLayers == true {
-            // Pool every press recording of a group; each becomes a source for all four layers.
+        if manifest.deriveVelocityLayers == true || manifest.sortedByStrength == true {
+            // Pool every press recording of a group, in listing order; all four layers share them.
             for g in files.indices {
                 var pooled: [URL] = []
                 for url in files[g].joined() where !pooled.contains(url) { pooled.append(url) }

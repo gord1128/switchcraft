@@ -2,6 +2,28 @@ import Foundation
 import Testing
 @testable import SwitchcraftCore
 
+struct StrengthPickerTests {
+    @Test func staysNearTheVelocityAndNeverRepeats() {
+        var picker = StrengthPicker()
+        var last = -1
+        for step in 0...2000 {
+            let v = Double(step) / 2000
+            let index = picker.index(velocity: v, count: 48, random: UInt64(step) &* 0x9E37_79B9_7F4A_7C15)
+            #expect((0..<48).contains(index) && index != last)
+            #expect(abs(Double(index) - v * 47) < 4.6)
+            last = index
+        }
+    }
+
+    @Test func handlesShortLists() {
+        var picker = StrengthPicker()
+        #expect(picker.index(velocity: 1, count: 0, random: 7) == 0)
+        #expect(picker.index(velocity: 1, count: 1, random: 7) == 0)
+        #expect(picker.index(velocity: 1, count: 1, random: 7) == 0)
+        #expect((0..<3).contains(picker.index(velocity: 0.5, count: 3, random: 7)))
+    }
+}
+
 struct VelocityMappingTests {
     let mapper = VelocityMapper()
 

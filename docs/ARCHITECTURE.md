@@ -15,7 +15,7 @@ SwitchcraftCore/
   Models/            KeyGroup, VelocityLayer, VelocityMode, SensorState, AccelSample, KeyEvent
   Keyboard/          KeyClassifier (key code → group)
   Sensors/           SampleRing (preallocated ring, one writer, many readers)
-  ImpactDetection/   ImpactFilter, ImpactAnalyzer, VelocityMapper, LayerBlend, Calibration, SyntheticSignals
+  ImpactDetection/   ImpactFilter, ImpactAnalyzer, VelocityMapper, LayerBlend, StrengthPicker, Calibration, SyntheticSignals
   SoundPacks/        SoundPackManifest, SoundPack (+ fallback resolution), SoundPackLoader (validation)
   Settings/          SettingsStore (UserDefaults, JSON per key)
   Pipeline/          Services (protocols), PipelineConfig, PipelineStats, TypingPipeline
@@ -65,6 +65,7 @@ CGEventTap (listen-only)          HID callback (~800 Hz)
         SoundEngine.play(group, velocity, keyTime)
             LayerBlend: two adjacent layers, linear gains (same hit → correlated)
             same random hit in both layers, ±0.5 % speed, velocity-scaled loudness
+            (packs sorted by strength: StrengthPicker, one strike near the velocity instead)
         key-up → SoundEngine.playRelease(group, velocity of that key's press)
                     ▼
             key code → the key's own recording + constant-power pan by keyboard position (KeyLayout)

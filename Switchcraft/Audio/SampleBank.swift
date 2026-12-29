@@ -28,6 +28,7 @@ final class SampleBank: @unchecked Sendable {
     let packID: String
     let packName: String
     let gain: Float
+    let playsByStrength: Bool
     /// Scales key-ups so they sit at least `releaseHeadroomDb` under the presses, whatever the
     /// recording's own balance (some packs recorded upstrokes almost as loud as downstrokes).
     let releaseTrim: Float
@@ -46,6 +47,7 @@ final class SampleBank: @unchecked Sendable {
         packID = pack.id
         packName = pack.name
         gain = Float(pack.gain)
+        playsByStrength = pack.playsByStrength
         self.table = table
         self.releaseTable = releaseTable
         self.owned = owned

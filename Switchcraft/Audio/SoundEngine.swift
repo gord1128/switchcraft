@@ -30,6 +30,7 @@ final class SoundEngine: SoundOutput, @unchecked Sendable {
     private var randomVariation = true
     private var stereoWidth = 0.6
     private var rng = SplitMix64(seed: 0x5EED)
+    private var picker = StrengthPicker()
 
     private(set) var isRunning = false
     private(set) var lastError: String?
@@ -170,10 +171,16 @@ final class SoundEngine: SoundOutput, @unchecked Sendable {
         defer { lock.unlock() }
         guard let bank else { return }
         let v = min(max(velocity, 0), 1)
-        let blend = LayerBlend(velocity: v)
         let (rate, jitter) = variation()
         // Loudness follows velocity; 0.5 leaves headroom for overlapping keys before the limiter.
         let loudness = Float(0.22 + 0.78 * v) * bank.gain * 0.5 * jitter
+        if bank.playsByStrength {
+            let strikes = bank.buffers(group, .hard)
+            let nearest = picker.index(velocity: v, count: strikes.count, random: rng.next())
+            enqueue(strikes, gain: loudness, pick: UInt64(nearest), rate: rate, keyCode: keyCode, keyTime: keyTime)
+            return
+        }
+        let blend = LayerBlend(velocity: v)
         let pick = self.pick(keyCode)
         enqueue(bank.buffers(group, blend.lower), gain: loudness * blend.lowerGain, pick: pick, rate: rate, keyCode: keyCode, keyTime: keyTime)
         enqueue(bank.buffers(group, blend.upper), gain: loudness * blend.upperGain, pick: pick, rate: rate, keyCode: keyCode, keyTime: keyTime)

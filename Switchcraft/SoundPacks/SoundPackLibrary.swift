@@ -56,7 +56,9 @@ final class SoundPackLibrary {
                 }
             }
         }
-        packs = found.sorted { ($0.isBuiltIn ? 0 : 1, $0.name) < ($1.isBuiltIn ? 0 : 1, $1.name) }
+        packs = found.sorted {
+            ($0.isBuiltIn ? 0 : 1, $0.playsByStrength ? 0 : 1, $0.name) < ($1.isBuiltIn ? 0 : 1, $1.playsByStrength ? 0 : 1, $1.name)
+        }
         invalidPacks = invalid
     }
 

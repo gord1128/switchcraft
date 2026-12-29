@@ -100,3 +100,22 @@ public struct LayerBlend: Equatable, Sendable {
     /// Below this a layer is not worth a voice.
     public static let audibleThreshold: Float = 0.03
 }
+
+/// Picks from recordings sorted soft → hard: one of the few closest to a velocity, never the same
+/// one twice in a row.
+public struct StrengthPicker: Sendable {
+    static let spread = 5
+    private var last = -1
+
+    public init() {}
+
+    public mutating func index(velocity: Double, count: Int, random: UInt64) -> Int {
+        guard count > 0 else { return 0 }
+        let span = min(Self.spread, count)
+        let start = Int((min(max(velocity, 0), 1) * Double(count - span)).rounded())
+        var offset = Int(random % UInt64(span))
+        if start + offset == last { offset = (offset + 1) % span }
+        last = start + offset
+        return last
+    }
+}

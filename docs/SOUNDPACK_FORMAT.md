@@ -52,6 +52,7 @@ MyPack.switchcraft/
 | `author`, `description`, `category`, `credits` | no | Shown in Settings › Sound › About this pack. |
 | `gain` | no | Linear gain for every sample, 0–4 (default 1). |
 | `deriveVelocityLayers` | no | `true`: every press recording is one full-force hit and Switchcraft generates soft/medium/hard/slam from it at load time. Put the files under any layer (normally `hard`). Easiest way to make a pack from your own recordings. |
+| `sortedByStrength` | no | `true`: a group's files run from the softest strike to the hardest, all at the same level. Each press plays one of the five closest to its velocity instead of crossfading layers. Put the files under one layer (normally `hard`). |
 | `samples` | no | group → layer → list of paths relative to the pack. **If omitted, `sounds/<group>/<layer>/*` is scanned.** |
 
 ### Groups

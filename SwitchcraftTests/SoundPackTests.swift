@@ -146,6 +146,19 @@ struct SoundPackTests {
         }
     }
 
+    @Test func sortedStrikesKeepTheirOrderInEveryLayer() throws {
+        let names = ["01.wav", "02.wav", "10.wav"]
+        let pack = try TempPack(manifest: #"{"formatVersion": 1, "name": "S", "sortedByStrength": true}"#,
+                                files: names.map { "sounds/alpha/hard/\($0)" })
+        defer { pack.remove() }
+        let loaded = try SoundPackLoader.load(at: pack.url)
+        #expect(loaded.playsByStrength)
+        #expect(loaded.sampleCount == 3)
+        for layer in VelocityLayer.allCases {
+            #expect(loaded.resolve(group: .space, layer: layer).map(\.lastPathComponent) == names)
+        }
+    }
+
     @Test func releaseOnlyPackIsRejected() throws {
         let pack = try TempPack(manifest: #"{"formatVersion": 1, "name": "R"}"#, files: ["sounds/alpha/release/up.wav"])
         defer { pack.remove() }
@@ -168,9 +181,9 @@ struct SoundPackTests {
         for url in packs {
             let pack = try SoundPackLoader.load(at: url, isBuiltIn: true)
             #expect(pack.warnings.isEmpty, "\(pack.name): \(pack.warnings)")
-            #expect(pack.derivesLayers)
+            #expect(pack.derivesLayers != pack.playsByStrength)
             #expect(pack.manifest.credits.map { $0.contains("MIT") || $0.contains("CC0") } == true)
-            if pack.id != "cherry-mx-silent" {
+            if pack.id != "cherry-mx-silent" && !pack.playsByStrength {
                 #expect(!pack.resolveRelease(group: .alpha).isEmpty, "\(pack.name) has no key-up sound")
             }
             // Every velocity layer derives from the same hits, in the same order (coherent crossfades).
