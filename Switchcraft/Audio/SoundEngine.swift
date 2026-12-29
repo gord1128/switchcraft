@@ -15,7 +15,7 @@ final class SoundEngine: SoundOutput, @unchecked Sendable {
     /// Samples are decoded once at this rate; the engine's mixer converts to the device rate,
     /// so device changes never require re-decoding.
     static let internalSampleRate = 48_000.0
-    static let preferredIOFrames: UInt32 = 128
+    static let preferredIOFrames: UInt32 = 64
 
     let mixer = VoiceMixer()
     var onConfigurationChange: (@Sendable () -> Void)?
@@ -112,7 +112,7 @@ final class SoundEngine: SoundOutput, @unchecked Sendable {
         onConfigurationChange?()
     }
 
-    /// Requests a 128-frame IO buffer (~2.7 ms at 48 kHz) for this process's output.
+    /// Requests a 64-frame IO buffer (~1.3 ms at 48 kHz) for this process's output.
     private func applyIOBufferSize() {
         guard let unit = engine.outputNode.audioUnit else { return }
         var frames = Self.preferredIOFrames
