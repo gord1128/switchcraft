@@ -61,11 +61,15 @@ final class HIDAccelerometer: AccelerometerService, @unchecked Sendable {
     /// Switches the sensor on. After a restart it delivers nothing until these are written to the
     /// AppleSPUHIDDriver service, which works as a normal user on macOS 27. The same writes through
     /// IOHIDDeviceSetProperty on the HID device are accepted but never reach the driver.
+    ///
+    /// `BatchInterval` (µs) is how long the sensor's firmware holds reports back to send them together.
+    /// It is 10 ms unless set; on a MacBook Air M2 every sound came that much later.
     @discardableResult
     static func wake() -> Bool {
         var woke = false
         forEachAccelerometer("AppleSPUHIDDriver") { service in
-            for (key, value) in [("SensorPropertyReportingState", 1), ("SensorPropertyPowerState", 1), ("ReportInterval", 1000)] {
+            for (key, value) in [("SensorPropertyReportingState", 1), ("SensorPropertyPowerState", 1),
+                                 ("BatchInterval", 1000), ("ReportInterval", 1000)] {
                 let result = IORegistryEntrySetCFProperty(service, key as CFString, value as CFNumber)
                 if result == KERN_SUCCESS {
                     woke = true

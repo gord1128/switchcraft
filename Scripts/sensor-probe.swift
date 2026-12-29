@@ -61,7 +61,7 @@ var driver = IOIteratorNext(driverIterator)
 while driver != 0 {
     func prop(_ key: String) -> Int? { IORegistryEntryCreateCFProperty(driver, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Int }
     if prop("PrimaryUsagePage") == 0xFF00 && prop("PrimaryUsage") == 3 {
-        for (key, value) in [("SensorPropertyReportingState", 1), ("SensorPropertyPowerState", 1), ("ReportInterval", 1000)] {
+        for (key, value) in [("SensorPropertyReportingState", 1), ("SensorPropertyPowerState", 1), ("BatchInterval", 1000), ("ReportInterval", 1000)] {
             print("  set \(key) on AppleSPUHIDDriver:", hex(IORegistryEntrySetCFProperty(driver, key as CFString, value as CFNumber)))
         }
     }
